@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hymn Slides – Controls</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/control.css">
+</head>
+<body class="control-page">
+  <header class="toolbar">
+    <select id="sessionSelect" aria-label="Session"></select>
+    <button id="reloadBtn" type="button">Reload files</button>
+  </header>
+  <ul id="warnings" class="warnings" hidden></ul>
+  <main class="lists">
+    <div id="items" class="items"></div>
+    <div id="slides" class="slides"></div>
+  </main>
+  <nav class="controls">
+    <button id="prevBtn" type="button">Prev</button>
+    <span id="counter" class="counter"></span>
+    <button id="nextBtn" type="button">Next</button>
+    <button id="blankBtn" type="button" aria-pressed="false">Blank</button>
+    <button id="lockBtn" type="button" aria-pressed="false">Lock</button>
+    <span id="offline" class="offline" hidden>Offline</span>
+    <span id="choice" class="choice" hidden>
+      <button id="followBtn" type="button">Follow the others</button>
+      <button id="bringBtn" type="button">Bring the others here</button>
+    </span>
+  </nav>
+
+  <script type="module" src="js/control.js"></script>
+</body>
+</html>

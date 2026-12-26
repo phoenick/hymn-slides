@@ -1,0 +1,55 @@
+# Front-end description
+
+location: /public
+
+Shows the slides of a session (Bible passage + hymns) and keeps every open page on the same slide.
+Plain HTML/CSS/JS (no build step, no framework), served by the Fastify server in the project root.
+
+## Running
+
+`npm start` in the project root, then open the addresses it prints. `npm test` runs the tests.
+
+- `/` - slide with controls (projector laptop)
+- `/?controls=0` - slide only (OBS browser source)
+- `/control.html` - choose session, jump to any item or slide (OBS dock, any device)
+
+Keys: arrows or PageUp/PageDown, `B` for blank.
+
+## Structure
+
+- [public/index.html](public/index.html), [public/js/main.js](public/js/main.js), [public/css/main.css](public/css/main.css) - the slide page
+- [public/control.html](public/control.html), [public/js/control.js](public/js/control.js), [public/css/control.css](public/css/control.css) - the control page
+- [public/js/controls.js](public/js/controls.js) - control bar, keys and lock, shared by both pages
+- [public/js/connection.js](public/js/connection.js) - WebSocket, local copy, working without the server
+- [public/js/deckState.js](public/js/deckState.js) - navigation rules, shared with the server
+- [public/sw.js](public/sw.js) - lets pages load without the server. **Add new page files to its `FILES` list**
+- [public/js/vendor/fitty.js](public/js/vendor/fitty.js) - vendored `fitty` library (sizes text to fill its container)
+- [server.js](server.js), [lib/](lib/) - server, file reading and parsing
+
+No longer used: `public/js/slideDeck.js`, `public/data/slides.json`, `public/script.js`, `public/style.css`.
+
+## Data files
+
+Text files; a blank line starts a new slide.
+
+- `hymns/` - the title is the last part of the file name, split on ` - ` (or on `-` if there is no ` - `)
+- `passages/` - everything before the first `ΑΝΑΓΝΩΣΜΑ:` is the title slide; each `ΑΝΑΓΝΩΣΜΑ: <reference>` starts a reading
+- `sessions/` - named by date (`YYYY-MM-DD`); first line is the passage file name, then one hymn file name per line
+
+## Working without the server
+
+Pages keep the session and position in `localStorage` and carry on alone if the server is unreachable. If a page was moved meanwhile, its operator chooses "Follow the others" or "Bring the others here" on reconnection.
+
+Refreshing a page without the server needs the service worker, which browsers allow only on `localhost` or HTTPS. On other devices, once per browser (Chrome or Edge): open `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, add `http://<server-ip>:3000`, enable, restart the browser, and open the page once while connected. Keep the server's IP address fixed.
+
+## Principles - rules to follow
+
+- If you notice you did something non-optimal, a mistake etc, ask the user whether to add a new rule under this Principles section, instead of just silently correcting course.
+- When there are multiple ways to investigate something, try the cheapest one (least tokens/effort) first, and only escalate if it doesn't resolve the question.
+- For a third-party library issue, that order is: check its official docs first, then inspect live runtime behavior (DOM, computed styles), then read its source last.
+- Don't install or run browser automation tooling (Playwright, chromium-cli, etc.) to verify layout/visual changes in this project — this is a no-build-step static site, so that's heavy for the task. Ask the user to check visually, or reason from the CSS/DOM instead.
+
+## Project-specific notes
+
+- `padding` on an ancestor of the fitty-measured chain (e.g. `#app`) has caused fitty size-calculation bugs before (this has recurred across conversations). Fitty's own docs call out padding on the container as a source of miscalculation. Prefer `margin` (or a wrapper outside the measured chain) for spacing around `#slide`/`#slideContent` instead of `padding` on `#app`.
+

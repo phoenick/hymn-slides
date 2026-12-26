@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hymn Slides</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <main id="app">
+    <section id="slide" class="slide" aria-live="polite">
+      <div id="slideContent" class="slide-content"></div>
+    </section>
+
+    <nav class="controls">
+      <button id="prevBtn" type="button">Prev</button>
+      <span id="counter" class="counter"></span>
+      <button id="nextBtn" type="button">Next</button>
+      <button id="blankBtn" type="button" aria-pressed="false">Blank</button>
+      <button id="lockBtn" type="button" aria-pressed="false">Lock</button>
+      <span id="offline" class="offline" hidden>Offline</span>
+      <span id="choice" class="choice" hidden>
+        <button id="followBtn" type="button">Follow the others</button>
+        <button id="bringBtn" type="button">Bring the others here</button>
+      </span>
+    </nav>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
