@@ -26,8 +26,6 @@ Keys: arrows or PageUp/PageDown, `B` for blank.
 - [public/js/vendor/fitty.js](public/js/vendor/fitty.js) - vendored `fitty` library (sizes text to fill its container)
 - [server.js](server.js), [lib/](lib/) - server, file reading and parsing
 
-No longer used: `public/js/slideDeck.js`, `public/data/slides.json`, `public/script.js`, `public/style.css`.
-
 ## Data files
 
 Text files; a blank line starts a new slide.
