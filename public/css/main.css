@@ -71,6 +71,23 @@ body {
   margin-bottom: calc(var(--side) * 0.03);
 }
 
+/* OBS makes the background transparent, so the text must be readable over any
+   picture: a tight dark edge, then a softer shadow around it. In em, so it
+   follows the text size. */
+.view-only .slide-content {
+  text-shadow:
+    0 0 0.04em #000,
+    0 0 0.08em #000,
+    0.03em 0.03em 0.08em #000,
+    0 0 0.25em rgb(0 0 0 / 0.9),
+    0 0 0.5em rgb(0 0 0 / 0.6);
+}
+
+/* Don't cut the shadow off at the edges */
+.view-only .slide {
+  overflow: visible;
+}
+
 .view-only .controls,
 .view-only .collapse,
 .collapsed .controls {
