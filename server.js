@@ -39,7 +39,13 @@ for (const address of addresses) {
 }
 
 // Problems are only reported: the rest of a session still works.
-const checked = await new Library(import.meta.dirname).checkSessions()
+const library = new Library(import.meta.dirname)
+const duplicates = await library.duplicateCodes()
+if (duplicates.length) {
+	console.warn('\nWARNING: these codes are used by more than one hymn file:')
+	for (const duplicate of duplicates) console.warn(`  - ${duplicate}`)
+}
+const checked = await library.checkSessions()
 const broken = checked.filter(session => session.warnings.length)
 if (!checked.length) {
 	console.warn('\nWARNING: there are no session files in the sessions folder.')

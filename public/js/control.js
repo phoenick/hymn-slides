@@ -1,5 +1,5 @@
 import { startPage } from './controls.js'
-import { currentItem, listItems } from './deckState.js'
+import { currentItem, itemName, listItems } from './deckState.js'
 
 const sessionSelect = document.getElementById('sessionSelect')
 const reloadBtn = document.getElementById('reloadBtn')
@@ -53,7 +53,7 @@ function render(conn, thisPage) {
 	}))
 
 	itemsEl.replaceChildren(...listItems(session?.items ?? [], makeLabel, i =>
-		makeButton(i.title, i === item, locked, () => page.send({ type: 'goto', itemId: i.id, slide: 0 }))))
+		makeButton(itemName(i), i === item, locked, () => page.send({ type: 'goto', itemId: i.id, slide: 0 }))))
 
 	slidesEl.replaceChildren(...(item?.slides ?? []).map((slide, index) => {
 		const text = slide.title ? `${slide.title}\n${slide.body}` : slide.body

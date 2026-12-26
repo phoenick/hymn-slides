@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applyAction, currentSlide, fixPosition, listItems } from '../public/js/deckState.js'
+import { applyAction, currentSlide, fixPosition, itemName, listItems } from '../public/js/deckState.js'
 
 const slides = n => Array.from({ length: n }, (_, i) => ({ title: '', body: String(i) }))
 const session = { name: 's', warnings: [], items: [{ id: 'a', slides: slides(2) }, { id: 'b', slides: slides(3) }] }
@@ -30,4 +30,9 @@ test('positions survive edits, and an empty session', () => {
 test('pick lists show each category once, above its hymns', () => {
 	const items = [['p', ''], ['h1', 'A'], ['h2', 'A'], ['h3', 'B'], ['old']].map(([id, category]) => ({ id, category }))
 	assert.deepEqual(listItems(items, c => `[${c}]`, i => i.id), ['p', '[A]', 'h1', 'h2', '[B]', 'h3', 'old'])
+})
+
+test('pick lists show the hymn code when there is one', () => {
+	assert.equal(itemName({ code: '10ΥΛ-35', title: 'T' }), '10ΥΛ-35 - T')
+	assert.equal(itemName({ code: null, title: 'Passage' }), 'Passage')
 })

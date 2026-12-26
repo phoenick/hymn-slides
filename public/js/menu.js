@@ -1,4 +1,4 @@
-import { currentItem, listItems } from './deckState.js'
+import { currentItem, itemName, listItems } from './deckState.js'
 
 // Menus of the slide page:
 // - right-click: pick the passage or a hymn
@@ -45,7 +45,7 @@ export function setupMenu(menuEl, counterEl, page, getView) {
 		e.preventDefault()
 		const { session, pos } = getView()
 		const entries = listItems(session?.items ?? [], label => ({ label }), item => ({
-			text: item.title, current: item.id === pos.itemId, itemId: item.id, slide: 0
+			text: itemName(item), current: item.id === pos.itemId, itemId: item.id, slide: 0
 		}))
 		open(entries, () => ({ x: e.clientX, y: e.clientY }))
 	})

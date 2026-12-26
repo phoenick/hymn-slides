@@ -1,11 +1,16 @@
 // Navigation rules shared by the server and the pages, so that a page behaves
 // the same when it has to work alone.
 //
-// session: { name, items: [{ id, type, title, category, slides }], warnings }
+// session: { name, items: [{ id, type, code, title, category, slides }], warnings }
 // pos:     { itemId, slide, blank }
 
 export function currentItem(session, pos) {
 	return session?.items.find(item => item.id === pos.itemId) ?? null
+}
+
+// How an item is named in the pick lists, e.g. "380 - Amazing Grace"
+export function itemName({ code, title }) {
+	return code ? `${code} - ${title}` : title
 }
 
 // Builds a pick list: makeLabel(category) goes above the first item of each

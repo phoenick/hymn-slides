@@ -33,9 +33,19 @@ On the slide page, the arrow at the bottom right hides the controls (it turns or
 
 Text files; a blank line starts a new slide.
 
-- `hymns/` - the title is never shown on slides, only in the control bar and the lists for picking a hymn. It is the last part of the file name, split on ` - ` (or on `-` if there is no ` - `)
+- `hymns/` - `<code>-<title>.txt`, with or without spaces around the dash. The code is unique: a number, optionally with letters and a second number (`380`, `10ΥΛ`, `10ΥΛ-35`). The title is never shown on slides, only in the control bar and the lists for picking a hymn
 - `passages/` - everything before the first `ΑΝΑΓΝΩΣΜΑ:` is the title slide; each `ΑΝΑΓΝΩΣΜΑ: <reference>` starts a reading
-- `sessions/` - named by date (`YYYY-MM-DD`); first line is the passage file name, then one hymn file name per line. A line `ΚΑΤΗΓΟΡΙΑ: <name>` starts a category: its name is shown as a label above the hymns that follow it, wherever a hymn is picked
+- `sessions/` - named by date (`YYYY-MM-DD`):
+
+```
+ΑΝΑΓΝΩΣΜΑ: 2026-12-27-Θέμα-Ανάγνωσμα
+
+ΚΑΤΗΓΟΡΙΑ: ΚΗΡΥΓΜΑ
+10ΥΛ
+380
+```
+
+`ΑΝΑΓΝΩΣΜΑ:` gives the passage file; without that label, the first line is the passage. The other lines are hymns, given by code or by file name. `ΚΑΤΗΓΟΡΙΑ:` is optional; its name is shown as a label above the hymns that follow it, wherever a hymn is picked.
 
 ## Working without the server
 
