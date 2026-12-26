@@ -42,8 +42,8 @@ body {
 .slide {
   flex: 1;
   min-height: 0;
-  /* margin, not padding: padding upsets fitty's measurements */
-  margin: 2rem 2rem 0;
+  /* In proportion to the square, so lines wrap the same on every screen */
+  margin: 3vmin 1.5vmin 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,7 +56,7 @@ body {
 
 .view-only .slide,
 .collapsed .slide {
-  margin-bottom: 2rem;
+  margin-bottom: 3vmin;
 }
 
 .view-only .controls,
@@ -66,14 +66,20 @@ body {
 }
 
 .slide-content {
-  max-width: 100%;
+  width: 100%;
+  /* Set in main.js from the A- / A+ buttons; 1vmin = 1% of the square.
+     Slides with too much text are made smaller, see js/fit.js. */
+  font-size: var(--slide-size, 8vmin);
+  font-weight: bold;
   text-align: center;
   line-height: 1.4;
+  overflow-wrap: anywhere; /* only for a single word wider than the slide */
 }
 
 .slide-content h2 {
   font: inherit;
-  margin: 0 0 1rem;
+  font-size: 0.8em;
+  margin: 0 0 0.5em;
 }
 
 .controls {
@@ -158,7 +164,7 @@ button:disabled {
   left: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
-  max-width: calc(50% - 11.5rem);
+  max-width: calc(50% - 14rem);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

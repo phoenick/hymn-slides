@@ -4,7 +4,7 @@ import { applyAction, currentSlide, fixPosition, itemName, listItems } from '../
 
 const slides = n => Array.from({ length: n }, (_, i) => ({ title: '', body: String(i) }))
 const session = { name: 's', warnings: [], items: [{ id: 'a', slides: slides(2) }, { id: 'b', slides: slides(3) }] }
-const at = (itemId, slide, blank = false) => ({ itemId, slide, blank })
+const at = (itemId, slide, blank = false, size = 8) => ({ itemId, slide, blank, size })
 
 test('next and prev stop at the ends of the item', () => {
 	assert.deepEqual(applyAction(session, at('a', 0), { type: 'next' }), at('a', 1))
@@ -18,6 +18,16 @@ test('goto, blank and unknown actions', () => {
 	assert.deepEqual(applyAction(session, at('a', 1), { type: 'goto', itemId: 'b', slide: 'x' }), at('b', 0))
 	assert.deepEqual(applyAction(session, at('a', 1), { type: 'blank', value: true }), at('a', 1, true))
 	assert.deepEqual(applyAction(session, at('a', 1), { type: 'constructor' }), at('a', 1))
+})
+
+test('text size changes in steps, within limits, and survives navigation', () => {
+	assert.equal(applyAction(session, at('a', 0), { type: 'resize', by: 0.5 }).size, 8.5)
+	assert.equal(applyAction(session, at('a', 0, false, 16), { type: 'resize', by: 0.5 }).size, 16)
+	assert.equal(applyAction(session, at('a', 0, false, 4), { type: 'resize', by: -0.5 }).size, 4)
+	assert.equal(applyAction(session, at('a', 0), { type: 'resize' }).size, 8)
+	assert.equal(applyAction(session, at('a', 0, false, 10), { type: 'next' }).size, 10)
+	assert.equal(applyAction(session, at('a', 0, false, 10), { type: 'goto', itemId: 'b' }).size, 10)
+	assert.equal(fixPosition(session, { itemId: 'a', slide: 0 }).size, 8)
 })
 
 test('positions survive edits, and an empty session', () => {

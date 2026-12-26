@@ -1,6 +1,6 @@
 import { applyAction, samePosition } from './deckState.js'
 
-const LOCAL_ACTIONS = new Set(['next', 'prev', 'goto', 'blank'])
+const LOCAL_ACTIONS = new Set(['next', 'prev', 'goto', 'blank', 'resize'])
 // A position moved offline is only worth asking about during the same service.
 const MOVED_WINDOW = 12 * 60 * 60 * 1000
 

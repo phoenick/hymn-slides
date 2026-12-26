@@ -2,7 +2,16 @@
 // the same when it has to work alone.
 //
 // session: { name, items: [{ id, type, code, title, category, slides }], warnings }
-// pos:     { itemId, slide, blank }
+// pos:     { itemId, slide, blank, size }
+//          size is the ideal text size, as a percentage of the square
+
+export const DEFAULT_SIZE = 8
+export const MIN_SIZE = 4
+export const MAX_SIZE = 16
+
+function fixSize(size) {
+	return Number.isFinite(size) ? Math.max(MIN_SIZE, Math.min(size, MAX_SIZE)) : DEFAULT_SIZE
+}
 
 export function currentItem(session, pos) {
 	return session?.items.find(item => item.id === pos.itemId) ?? null
@@ -29,10 +38,11 @@ export function currentSlide(session, pos) {
 // Returns the nearest valid position (e.g. after the files were edited).
 export function fixPosition(session, pos) {
 	const item = currentItem(session, pos)
-	if (!item) return { itemId: session?.items[0]?.id ?? null, slide: 0, blank: Boolean(pos.blank) }
+	const size = fixSize(pos.size)
+	if (!item) return { itemId: session?.items[0]?.id ?? null, slide: 0, blank: Boolean(pos.blank), size }
 	const wanted = Number.isInteger(pos.slide) ? pos.slide : 0
 	const slide = Math.max(0, Math.min(wanted, item.slides.length - 1))
-	return { itemId: item.id, slide, blank: Boolean(pos.blank) }
+	return { itemId: item.id, slide, blank: Boolean(pos.blank), size }
 }
 
 export function applyAction(session, pos, action) {
@@ -40,8 +50,9 @@ export function applyAction(session, pos, action) {
 		case 'next': return fixPosition(session, { ...pos, slide: pos.slide + 1 })
 		case 'prev': return fixPosition(session, { ...pos, slide: pos.slide - 1 })
 		case 'blank': return { ...pos, blank: Boolean(action.value) }
+		case 'resize': return { ...pos, size: fixSize(fixSize(pos.size) + action.by) }
 		case 'goto': {
-			const target = { itemId: action.itemId, slide: action.slide ?? 0, blank: pos.blank }
+			const target = { itemId: action.itemId, slide: action.slide ?? 0, blank: pos.blank, size: pos.size }
 			return currentItem(session, target) ? fixPosition(session, target) : pos
 		}
 		default: return pos
@@ -50,4 +61,5 @@ export function applyAction(session, pos, action) {
 
 export function samePosition(a, b) {
 	return a.itemId === b.itemId && a.slide === b.slide && a.blank === b.blank
+		&& fixSize(a.size) === fixSize(b.size)
 }

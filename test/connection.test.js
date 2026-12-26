@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import net from 'node:net'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -146,7 +146,7 @@ test('an unmoved page rejoins by itself, and so does OBS even if moved', async t
 	env.sockets.forEach(s => s.destroy())
 	for (const page of [still, obs]) {
 		await online(page)
-		assert.deepEqual(page.view.pos, { itemId: 'hymn:1-H', slide: 2, blank: false })
+		assert.deepEqual(page.view.pos, { itemId: 'hymn:1-H', slide: 2, blank: false, size: 8 })
 	}
 })
 
@@ -161,7 +161,7 @@ test('refresh while the server is down keeps slide, text and the choice', async 
 	before.stop()
 
 	const after = env.page({ storage })
-	assert.deepEqual(after.view.pos, { itemId: 'hymn:1-H', slide: 1, blank: false })
+	assert.deepEqual(after.view.pos, { itemId: 'hymn:1-H', slide: 1, blank: false, size: 8 })
 	after.send({ type: 'next' })
 	assert.equal(after.view.pos.slide, 2)
 	assert.equal(after.view.session.items[1].slides[2].body, '3')
@@ -203,4 +203,26 @@ test('a session that cannot be parsed stops the start, but not a running service
 	await online(a)
 	assert.deepEqual(a.view.problems, [])
 	assert.equal(a.view.session.items[1].category, 'A')
+})
+
+test('text size reaches every page and is kept for the next service', async t => {
+	const env = await setup(t)
+	const a = env.page(), b = env.page()
+	await online(a); await online(b)
+	a.send({ type: 'resize', by: 0.5 }); a.send({ type: 'resize', by: 0.5 })
+	await until(() => b.view.pos.size === 9, 'size 9')
+	b.send({ type: 'load', session: 's' })
+	b.send({ type: 'next' })
+	await slideIs(a, 1)
+	assert.equal(a.view.pos.size, 9)
+
+	// A week later: back to the first slide, same size
+	await env.stopServer()
+	const stateFile = path.join(env.root, '.state.json')
+	const saved = JSON.parse(await readFile(stateFile, 'utf8'))
+	await writeFile(stateFile, JSON.stringify({ ...saved, savedAt: 0 }))
+	await env.startServer()
+	await online(a)
+	assert.equal(a.view.pos.slide, 0)
+	assert.equal(a.view.pos.size, 9)
 })

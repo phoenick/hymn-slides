@@ -123,7 +123,8 @@ test('picks today, then the next, then the latest session', () => {
 test('library: missing files, repeats, name matching and old encodings', async t => {
 	const root = await mkdtemp(path.join(os.tmpdir(), 'hymns-'))
 	t.after(() => rm(root, { recursive: true }))
-	for (const dir of ['hymns', 'passages', 'sessions']) {
+	await mkdir(path.join(root, 'sessions')) // the real sessions aren't in git
+	for (const dir of ['hymns', 'passages']) {
 		await cp(new URL(`../${dir}`, import.meta.url), path.join(root, dir), { recursive: true })
 	}
 	const greek = Buffer.from([0xC1, 0xE2, 0xE3]) // "Αβγ" in windows-1253

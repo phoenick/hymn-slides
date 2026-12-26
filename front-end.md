@@ -26,7 +26,7 @@ On the slide page, the arrow at the bottom right hides the controls (it turns or
 - [public/js/connection.js](public/js/connection.js) - WebSocket, local copy, working without the server
 - [public/js/deckState.js](public/js/deckState.js) - navigation rules, shared with the server
 - [public/sw.js](public/sw.js) - lets pages load without the server. **Add new page files to its `FILES` list**
-- [public/js/vendor/fitty.js](public/js/vendor/fitty.js) - vendored `fitty` library (sizes text to fill its container)
+- [public/js/fit.js](public/js/fit.js) - makes the text smaller when a slide has too much of it
 - [server.js](server.js), [lib/](lib/) - server, file reading and parsing
 
 ## Data files
@@ -35,7 +35,7 @@ Text files; a blank line starts a new slide.
 
 - `hymns/` - `<code>-<title>.txt`, with or without spaces around the dash. The code is unique: a number, optionally with letters and a second number (`380`, `10ΥΛ`, `10ΥΛ-35`). The title is never shown on slides, only in the control bar and the lists for picking a hymn
 - `passages/` - everything before the first `ΑΝΑΓΝΩΣΜΑ:` is the title slide; each `ΑΝΑΓΝΩΣΜΑ: <reference>` starts a reading
-- `sessions/` - named by date (`YYYY-MM-DD`):
+- `sessions/` - named by date (`YYYY-MM-DD`); not kept in git:
 
 ```
 ΑΝΑΓΝΩΣΜΑ: 2026-12-27-Θέμα-Ανάγνωσμα
@@ -62,5 +62,5 @@ Refreshing a page without the server needs the service worker, which browsers al
 
 ## Project-specific notes
 
-- `padding` on an ancestor of the fitty-measured chain (e.g. `#app`) has caused fitty size-calculation bugs before (this has recurred across conversations). Fitty's own docs call out padding on the container as a source of miscalculation. Prefer `margin` (or a wrapper outside the measured chain) for spacing around `#slide`/`#slideContent` instead of `padding` on `#app`.
+- Text size: the ideal size is a percentage of the square, changed with `A−` / `A+`, shared by all pages and remembered by the server (`DEFAULT_SIZE` in `public/js/deckState.js` is the starting value). Long lines wrap. Only slides whose text is too tall get a smaller font, just small enough to fit. Spacing inside the slide is in `em`, so that it shrinks along; `fit.js` compares the content with the height of `#slide`, so use `margin`, not `padding`, on `#slide`.
 

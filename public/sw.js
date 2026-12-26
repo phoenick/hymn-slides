@@ -5,7 +5,7 @@ const FILES = [
 	'/', '/control.html',
 	'/css/main.css', '/css/control.css',
 	'/js/main.js', '/js/control.js', '/js/controls.js', '/js/menu.js', '/js/connection.js', '/js/deckState.js',
-	'/js/vendor/fitty.js'
+	'/js/fit.js'
 ]
 const PATIENCE = 2000
 

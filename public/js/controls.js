@@ -1,7 +1,10 @@
 import { Connection } from './connection.js'
-import { currentItem } from './deckState.js'
+import { nextSmaller } from './fit.js'
+import { currentItem, DEFAULT_SIZE, MAX_SIZE, MIN_SIZE } from './deckState.js'
 
 const $ = id => document.getElementById(id)
+
+const SIZE_STEP = 0.5
 
 const KEYS = {
 	ArrowRight: 'next', PageDown: 'next',
@@ -10,8 +13,9 @@ const KEYS = {
 }
 
 // Connects a page and wires the control bar that both pages share.
-// `name` keeps each kind of page's saved data separate.
-export function startPage({ name, viewOnly = false, onChange }) {
+// `name` keeps each kind of page's saved data separate. `shownSize` returns the
+// text size actually on screen, for pages that show the slide.
+export function startPage({ name, viewOnly = false, shownSize = () => Infinity, onChange }) {
 	let locked = false
 	const lockKey = `hymn-slides:${name}:locked`
 	try {
@@ -40,6 +44,11 @@ export function startPage({ name, viewOnly = false, onChange }) {
 		$('counter').textContent = count ? `${pos.slide + 1} / ${count}` : '–'
 		$('prevBtn').disabled = locked || pos.slide <= 0
 		$('nextBtn').disabled = locked || pos.slide >= count - 1
+		const size = pos.size ?? DEFAULT_SIZE
+		$('smallerBtn').disabled = locked || size <= MIN_SIZE
+		$('biggerBtn').disabled = locked || size >= MAX_SIZE
+		$('smallerBtn').title = `Smaller text (now ${size})`
+		$('biggerBtn').title = `Bigger text (now ${size})`
 		$('blankBtn').disabled = locked
 		$('blankBtn').setAttribute('aria-pressed', pos.blank)
 		$('lockBtn').setAttribute('aria-pressed', locked)
@@ -54,6 +63,11 @@ export function startPage({ name, viewOnly = false, onChange }) {
 
 	$('prevBtn').addEventListener('click', () => page.send({ type: 'prev' }))
 	$('nextBtn').addEventListener('click', () => page.send({ type: 'next' }))
+	$('smallerBtn').addEventListener('click', () => {
+		const size = conn.view.pos.size ?? DEFAULT_SIZE
+		page.send({ type: 'resize', by: nextSmaller(size, shownSize(), SIZE_STEP) - size })
+	})
+	$('biggerBtn').addEventListener('click', () => page.send({ type: 'resize', by: SIZE_STEP }))
 	$('blankBtn').addEventListener('click', toggleBlank)
 	$('followBtn').addEventListener('click', () => conn.follow())
 	$('bringBtn').addEventListener('click', () => conn.bring())
