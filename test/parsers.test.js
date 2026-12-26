@@ -40,8 +40,27 @@ test('passage: intro slide, references repeated, labels removed', () => {
 })
 
 test('hymn and session', () => {
-	assert.deepEqual(parseHymn('a\nb\n\n \n\nc\n', 'T'), [{ title: 'T', body: 'a\nb' }, { title: 'T', body: 'c' }])
-	assert.deepEqual(parseSession('p\r\n\r\nh1\r\nh2\r\n'), { passage: 'p', hymns: ['h1', 'h2'] })
+	assert.deepEqual(parseHymn('a\nb\n\n \n\nc\n'), [{ title: '', body: 'a\nb' }, { title: '', body: 'c' }])
+	assert.deepEqual(parseSession('p\r\n\r\nh1\r\nh2\r\n'), { passage: 'p', hymns: [{ name: 'h1', category: '' }, { name: 'h2', category: '' }], errors: [] })
+	assert.deepEqual(parseSession('p\nh0\n\nΚΑΤΗΓΟΡΙΑ: ΚΗΡΥΓΜΑ\nh1\nh2\n\nΚατηγορία : ΔΕΙΠΝΟ\nh3'), {
+		passage: 'p',
+		hymns: [
+			{ name: 'h0', category: '' },
+			{ name: 'h1', category: 'ΚΗΡΥΓΜΑ' }, { name: 'h2', category: 'ΚΗΡΥΓΜΑ' },
+			{ name: 'h3', category: 'ΔΕΙΠΝΟ' }
+		],
+		errors: []
+	})
+	assert.deepEqual(parseSession('ΚΑΤΗΓΟΡΙΑ: A\nh1'), { passage: null, hymns: [{ name: 'h1', category: 'A' }], errors: [] })
+})
+
+test('session lines that cannot be understood are reported', () => {
+	const errors = text => parseSession(text).errors
+	assert.match(errors('p\n\nΚΑΤΗΓΟΡΑ: ΔΕΙΠΝΟ\nh')[0], /^line 3: not understood: "ΚΑΤΗΓΟΡΑ: ΔΕΙΠΝΟ"/)
+	assert.match(errors('p\nΚΑΤΗΓΟΡΙΑ ΔΕΙΠΝΟ')[0], /^line 2: not understood/)
+	assert.match(errors('p\nKΑΤΗΓΟΡΙΑ: ΔΕΙΠΝΟ')[0], /Latin letters/) // Latin K
+	assert.match(errors('p\nΚΑΤΗΓΟΡΙΑ:')[0], /^line 2: the category has no name/)
+	assert.equal(errors('ΛΑΘΟΣ: p\nΚΑΤΗΓΟΡΙΕΣ: x').length, 2)
 })
 
 test('picks today, then the next, then the latest session', () => {
@@ -70,4 +89,10 @@ test('library: missing files, repeats, name matching and old encodings', async t
 	assert.deepEqual(session.warnings, ['Hymn not found: nope', 'Hymn not found: ../../server'])
 	assert.equal(session.items[1].slides[0].body, 'Αβγ')
 	assert.equal(await new Library(root).loadSession('missing'), null)
+
+	await writeFile(path.join(root, 'hymns', 'empty.txt'), '\n')
+	await writeFile(path.join(root, 'sessions', 't.txt'), 'no-passage\nempty')
+	const checked = Object.fromEntries((await new Library(root).checkSessions()).map(c => [c.name, c.warnings]))
+	assert.deepEqual(checked.s, session.warnings)
+	assert.deepEqual(checked.t, ['Passage not found (first line): no-passage', 'File is empty: empty.txt'])
 })

@@ -12,9 +12,9 @@
       <div id="slideContent" class="slide-content"></div>
     </section>
 
-    <nav class="controls">
+    <nav id="controls" class="controls">
       <button id="prevBtn" type="button">Prev</button>
-      <span id="counter" class="counter"></span>
+      <button id="counter" class="counter" type="button" title="Choose slide" aria-haspopup="menu"></button>
       <button id="nextBtn" type="button">Next</button>
       <button id="blankBtn" type="button" aria-pressed="false">Blank</button>
       <button id="lockBtn" type="button" aria-pressed="false">Lock</button>
@@ -23,8 +23,12 @@
         <button id="followBtn" type="button">Follow the others</button>
         <button id="bringBtn" type="button">Bring the others here</button>
       </span>
+      <span id="setTitle" class="set-title"></span>
     </nav>
+    <button id="collapseBtn" class="collapse" type="button" aria-controls="controls"></button>
   </main>
+
+  <div id="menu" class="menu" role="menu" hidden></div>
 
   <script type="module" src="js/main.js"></script>
 </body>

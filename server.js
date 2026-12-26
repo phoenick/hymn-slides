@@ -1,8 +1,19 @@
 import os from 'node:os'
 import { buildApp } from './lib/app.js'
+import { Library } from './lib/library.js'
 
 const port = Number(process.env.PORT) || 3000
-const app = await buildApp({ root: import.meta.dirname })
+
+let app
+try {
+	app = await buildApp({ root: import.meta.dirname })
+} catch (err) {
+	if (!err.problems) throw err
+	console.error('ERROR: the server did not start, because the session file has mistakes:\n')
+	for (const problem of err.problems) console.error(`  - ${problem}`)
+	console.error('\nFix the file and start the server again.')
+	process.exit(1)
+}
 
 try {
 	await app.listen({ port, host: '0.0.0.0' })
@@ -25,4 +36,20 @@ console.log('\nOn other devices:')
 for (const address of addresses) {
 	console.log(`  Slides:   http://${address}:${port}/`)
 	console.log(`  Controls: http://${address}:${port}/control.html`)
+}
+
+// Problems are only reported: the rest of a session still works.
+const checked = await new Library(import.meta.dirname).checkSessions()
+const broken = checked.filter(session => session.warnings.length)
+if (!checked.length) {
+	console.warn('\nWARNING: there are no session files in the sessions folder.')
+} else if (!broken.length) {
+	console.log(`\nSession check: OK (${checked.length} checked, all files found)`)
+} else {
+	console.warn(`\nWARNING: problems in ${broken.length} of ${checked.length} sessions:`)
+	for (const { name, warnings } of broken) {
+		console.warn(`  sessions/${name}.txt`)
+		for (const warning of warnings) console.warn(`    - ${warning}`)
+	}
+	console.warn('Fix the files, then press "Reload files" on the control page.')
 }

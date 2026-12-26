@@ -1,5 +1,5 @@
 import { startPage } from './controls.js'
-import { currentItem } from './deckState.js'
+import { currentItem, listItems } from './deckState.js'
 
 const sessionSelect = document.getElementById('sessionSelect')
 const reloadBtn = document.getElementById('reloadBtn')
@@ -9,6 +9,7 @@ const slidesEl = document.getElementById('slides')
 
 let page
 let drawn = ''
+let currentSession = ''
 
 function makeButton(text, current, disabled, onClick) {
 	const button = document.createElement('button')
@@ -19,6 +20,13 @@ function makeButton(text, current, disabled, onClick) {
 	if (current) button.setAttribute('aria-current', 'true')
 	button.addEventListener('click', onClick)
 	return button
+}
+
+function makeLabel(text) {
+	const label = document.createElement('div')
+	label.className = 'category'
+	label.textContent = text
+	return label
 }
 
 function render(conn, thisPage) {
@@ -32,9 +40,11 @@ function render(conn, thisPage) {
 	// These two need the server
 	sessionSelect.disabled = reloadBtn.disabled = locked || conn.status !== 'online'
 	sessionSelect.replaceChildren(...sessions.map(name => new Option(name, name)))
-	sessionSelect.value = session?.name ?? ''
+	currentSession = session?.name ?? ''
+	sessionSelect.value = currentSession
 
-	const warnings = session?.warnings ?? ['No session files found in the sessions folder']
+	const problems = (conn.view.problems ?? []).map(text => `Not loaded: ${text}`)
+	const warnings = [...problems, ...(session?.warnings ?? ['No session files found in the sessions folder'])]
 	warningsEl.hidden = !warnings.length
 	warningsEl.replaceChildren(...warnings.map(text => {
 		const li = document.createElement('li')
@@ -42,11 +52,11 @@ function render(conn, thisPage) {
 		return li
 	}))
 
-	itemsEl.replaceChildren(...(session?.items ?? []).map(i =>
+	itemsEl.replaceChildren(...listItems(session?.items ?? [], makeLabel, i =>
 		makeButton(i.title, i === item, locked, () => page.send({ type: 'goto', itemId: i.id, slide: 0 }))))
 
 	slidesEl.replaceChildren(...(item?.slides ?? []).map((slide, index) => {
-		const text = slide.title && item.type === 'passage' ? `${slide.title}\n${slide.body}` : slide.body
+		const text = slide.title ? `${slide.title}\n${slide.body}` : slide.body
 		return makeButton(text, index === pos.slide, locked, () => page.send({ type: 'goto', itemId: item.id, slide: index }))
 	}))
 
@@ -61,6 +71,7 @@ function render(conn, thisPage) {
 
 sessionSelect.addEventListener('change', () => {
 	page.send({ type: 'load', session: sessionSelect.value })
+	sessionSelect.value = currentSession // until the server confirms the change
 	sessionSelect.blur() // so that the arrow keys change slides again
 })
 reloadBtn.addEventListener('click', () => page.send({ type: 'reload' }))

@@ -180,3 +180,27 @@ test('bringing a hymn the server does not have moves nobody', async t => {
 	await sleep(150)
 	assert.equal(a.view.pos.slide, 1)
 })
+
+test('a session that cannot be parsed stops the start, but not a running service', async t => {
+	const env = await setup(t)
+	const file = path.join(env.root, 'sessions', 's.txt')
+	const a = env.page()
+	await online(a)
+	a.send({ type: 'next' })
+	await slideIs(a, 1)
+
+	await writeFile(file, 'p\nΚΑΤΗΓΟΡΑ: A\n1-H')
+	a.send({ type: 'reload' })
+	await until(() => a.view.problems.length === 1, 'problem reported')
+	assert.equal(a.view.session.items.length, 2)
+	assert.equal(a.view.pos.slide, 1)
+
+	await env.stopServer()
+	await assert.rejects(env.startServer(), err => /line 2/.test(err.problems[0]))
+
+	await writeFile(file, 'p\nΚΑΤΗΓΟΡΙΑ: A\n1-H')
+	await env.startServer()
+	await online(a)
+	assert.deepEqual(a.view.problems, [])
+	assert.equal(a.view.session.items[1].category, 'A')
+})

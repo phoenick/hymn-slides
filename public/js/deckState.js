@@ -1,11 +1,20 @@
 // Navigation rules shared by the server and the pages, so that a page behaves
 // the same when it has to work alone.
 //
-// session: { name, items: [{ id, type, title, slides }], warnings }
+// session: { name, items: [{ id, type, title, category, slides }], warnings }
 // pos:     { itemId, slide, blank }
 
 export function currentItem(session, pos) {
 	return session?.items.find(item => item.id === pos.itemId) ?? null
+}
+
+// Builds a pick list: makeLabel(category) goes above the first item of each
+// category, and makeItem(item) is called for every item.
+export function listItems(items, makeLabel, makeItem) {
+	return items.flatMap((item, i) => {
+		const isNew = item.category && item.category !== items[i - 1]?.category
+		return isNew ? [makeLabel(item.category), makeItem(item)] : [makeItem(item)]
+	})
 }
 
 export function currentSlide(session, pos) {

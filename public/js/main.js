@@ -1,9 +1,13 @@
 import { startPage } from './controls.js';
-import { currentSlide } from './deckState.js';
+import { setupMenu } from './menu.js';
+import { currentItem, currentSlide } from './deckState.js';
 import fitty from './vendor/fitty.js';
 
 const slideEl = document.getElementById('slide');
 const slideContentEl = document.getElementById('slideContent');
+const appEl = document.getElementById('app');
+const setTitleEl = document.getElementById('setTitle');
+const collapseBtn = document.getElementById('collapseBtn');
 
 // OBS uses /?controls=0: the slide only, no buttons.
 const viewOnly = new URLSearchParams(location.search).get('controls') === '0';
@@ -84,8 +88,44 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(() => { if (slideContentEl.hasChildNodes()) fit(); }, 100);
 });
 
-startPage({
+// The control bar can retract to a small arrow; this is remembered.
+const COLLAPSED_KEY = 'hymn-slides:slides:collapsed';
+
+function setCollapsed(collapsed) {
+  appEl.classList.toggle('collapsed', collapsed);
+  collapseBtn.textContent = collapsed ? '▴' : '▾';
+  collapseBtn.title = collapsed ? 'Show controls' : 'Hide controls';
+  collapseBtn.setAttribute('aria-label', collapseBtn.title);
+  collapseBtn.setAttribute('aria-expanded', !collapsed);
+}
+
+let startCollapsed = false;
+try {
+  startCollapsed = localStorage.getItem(COLLAPSED_KEY) === '1';
+} catch { /* storage unavailable: start expanded */ }
+setCollapsed(startCollapsed);
+
+collapseBtn.addEventListener('click', () => {
+  const collapsed = !appEl.classList.contains('collapsed');
+  setCollapsed(collapsed);
+  try {
+    localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0');
+  } catch { /* still works until the page is refreshed */ }
+  if (slideContentEl.hasChildNodes()) fit(); // the slide area changed size
+});
+
+let connection;
+const page = startPage({
   name: viewOnly ? 'obs' : 'slides',
   viewOnly,
-  onChange: (conn) => render(conn.view),
+  onChange: (conn) => {
+    connection = conn;
+    // Colours the arrow, so trouble is noticed with the controls hidden too
+    appEl.classList.toggle('attention', conn.status !== 'online');
+    const { session, pos } = conn.view;
+    setTitleEl.textContent = setTitleEl.title = currentItem(session, pos)?.title ?? '';
+    render(conn.view);
+  },
 });
+
+if (!viewOnly) setupMenu(document.getElementById('menu'), document.getElementById('counter'), page, () => connection.view);

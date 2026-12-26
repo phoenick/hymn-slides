@@ -34,6 +34,7 @@ body {
   width: min(100vw, 100dvh);
   height: min(100vw, 100vh);
   height: min(100vw, 100dvh);
+  position: relative;
   display: flex;
   flex-direction: column;
 }
@@ -53,11 +54,14 @@ body {
   visibility: hidden;
 }
 
-.view-only .slide {
+.view-only .slide,
+.collapsed .slide {
   margin-bottom: 2rem;
 }
 
-.view-only .controls {
+.view-only .controls,
+.view-only .collapse,
+.collapsed .controls {
   display: none;
 }
 
@@ -122,4 +126,120 @@ button:disabled {
 
 .choice button {
   border-color: #ffb454;
+}
+
+/* Slide page: a faint control bar that brightens when needed */
+#app .controls {
+  position: relative;
+  gap: 0.25rem 0.5rem;
+  padding: 0.25rem 2.5rem;
+  background: none;
+  backdrop-filter: none;
+  font-size: 0.75rem;
+  opacity: 0.35;
+  transition: opacity 0.15s;
+}
+
+#app .controls:hover,
+#app.attention .controls {
+  opacity: 1;
+}
+
+#app .controls button {
+  padding: 0.15rem 0.6rem;
+  font-size: inherit;
+  border-color: transparent;
+}
+
+/* Out of the flow, so the buttons don't move when the title changes.
+   The width keeps it clear of the centred buttons. */
+.set-title {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: calc(50% - 11.5rem);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The reconnection buttons need the space */
+.choice:not([hidden]) ~ .set-title {
+  display: none;
+}
+
+#app .choice button {
+  border-color: #ffb454;
+}
+
+.collapse {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  font-size: 0.8rem;
+  line-height: 1;
+  border: none;
+  opacity: 0.35;
+}
+
+.collapse:hover,
+.collapse:focus-visible,
+.attention .collapse {
+  opacity: 1;
+}
+
+.attention .collapse {
+  color: #ffb454;
+}
+
+/* Category heading in the lists for picking a hymn */
+.category {
+  flex-shrink: 0;
+  padding: 0.6rem 0.75rem 0.1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+}
+
+/* Right-click menu */
+.menu {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  max-width: min(24rem, 100vw);
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: 0.25rem;
+  background: #222;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.menu button {
+  flex-shrink: 0;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+  text-align: left;
+  border: none;
+}
+
+.menu button:focus {
+  outline: 1px solid var(--accent);
+}
+
+.menu button.current {
+  color: #8fc1f5;
+  font-weight: bold;
+}
+
+.menu button.current:hover:not(:disabled) {
+  color: var(--fg);
 }

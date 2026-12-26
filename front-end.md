@@ -7,7 +7,7 @@ Plain HTML/CSS/JS (no build step, no framework), served by the Fastify server in
 
 ## Running
 
-`npm start` in the project root, then open the addresses it prints. `npm test` runs the tests.
+`npm start` in the project root, then open the addresses it prints. `npm test` runs the tests. On start the server checks every session file and prints any passage or hymn that is missing or empty. It refuses to start if the session it would open can't be parsed (e.g. a misspelled `ΚΑΤΗΓΟΡΙΑ`).
 
 - `/` - slide with controls (projector laptop)
 - `/?controls=0` - slide only (OBS browser source)
@@ -15,11 +15,14 @@ Plain HTML/CSS/JS (no build step, no framework), served by the Fastify server in
 
 Keys: arrows or PageUp/PageDown, `B` for blank.
 
+On the slide page, the arrow at the bottom right hides the controls (it turns orange when offline or when a reconnection choice is waiting), and right-click opens a menu with the session's passage and hymns. Clicking the counter (e.g. `1 / 6`) opens a menu with the slides of the current one.
+
 ## Structure
 
 - [public/index.html](public/index.html), [public/js/main.js](public/js/main.js), [public/css/main.css](public/css/main.css) - the slide page
 - [public/control.html](public/control.html), [public/js/control.js](public/js/control.js), [public/css/control.css](public/css/control.css) - the control page
 - [public/js/controls.js](public/js/controls.js) - control bar, keys and lock, shared by both pages
+- [public/js/menu.js](public/js/menu.js) - menus of the slide page: right-click to pick the passage or a hymn, click the counter to pick a slide
 - [public/js/connection.js](public/js/connection.js) - WebSocket, local copy, working without the server
 - [public/js/deckState.js](public/js/deckState.js) - navigation rules, shared with the server
 - [public/sw.js](public/sw.js) - lets pages load without the server. **Add new page files to its `FILES` list**
@@ -30,9 +33,9 @@ Keys: arrows or PageUp/PageDown, `B` for blank.
 
 Text files; a blank line starts a new slide.
 
-- `hymns/` - the title is the last part of the file name, split on ` - ` (or on `-` if there is no ` - `)
+- `hymns/` - the title is never shown on slides, only in the control bar and the lists for picking a hymn. It is the last part of the file name, split on ` - ` (or on `-` if there is no ` - `)
 - `passages/` - everything before the first `ΑΝΑΓΝΩΣΜΑ:` is the title slide; each `ΑΝΑΓΝΩΣΜΑ: <reference>` starts a reading
-- `sessions/` - named by date (`YYYY-MM-DD`); first line is the passage file name, then one hymn file name per line
+- `sessions/` - named by date (`YYYY-MM-DD`); first line is the passage file name, then one hymn file name per line. A line `ΚΑΤΗΓΟΡΙΑ: <name>` starts a category: its name is shown as a label above the hymns that follow it, wherever a hymn is picked
 
 ## Working without the server
 
