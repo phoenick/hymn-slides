@@ -2,7 +2,6 @@ import { startPage } from './controls.js'
 import { currentItem, itemName, listItems } from './deckState.js'
 
 const sessionSelect = document.getElementById('sessionSelect')
-const reloadBtn = document.getElementById('reloadBtn')
 const warningsEl = document.getElementById('warnings')
 const itemsEl = document.getElementById('items')
 const slidesEl = document.getElementById('slides')
@@ -37,8 +36,8 @@ function render(conn, thisPage) {
 
 	document.body.classList.toggle('is-blank', pos.blank)
 
-	// These two need the server
-	sessionSelect.disabled = reloadBtn.disabled = locked || conn.status !== 'online'
+	// Needs the server
+	sessionSelect.disabled = locked || conn.status !== 'online'
 	sessionSelect.replaceChildren(...sessions.map(name => new Option(name, name)))
 	currentSession = session?.name ?? ''
 	sessionSelect.value = currentSession
@@ -74,6 +73,5 @@ sessionSelect.addEventListener('change', () => {
 	sessionSelect.value = currentSession // until the server confirms the change
 	sessionSelect.blur() // so that the arrow keys change slides again
 })
-reloadBtn.addEventListener('click', () => page.send({ type: 'reload' }))
 
 startPage({ name: 'control', onChange: render })

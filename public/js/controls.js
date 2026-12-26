@@ -50,6 +50,11 @@ export function startPage({ name, viewOnly = false, shownSize = () => Infinity, 
 		$('smallerBtn').title = `Smaller text (now ${size})`
 		$('biggerBtn').title = `Bigger text (now ${size})`
 		$('blankBtn').disabled = locked
+		// Reading the files again needs the server
+		const issues = [...(conn.view.problems ?? []), ...(session?.warnings ?? [])]
+		$('reloadBtn').disabled = locked || conn.status !== 'online'
+		$('reloadBtn').classList.toggle('problem', issues.length > 0)
+		$('reloadBtn').title = issues.join('\n') || 'Read the hymn, passage and session files again'
 		$('blankBtn').setAttribute('aria-pressed', pos.blank)
 		$('lockBtn').setAttribute('aria-pressed', locked)
 		$('lockBtn').textContent = locked ? 'Locked' : 'Lock'
@@ -68,6 +73,7 @@ export function startPage({ name, viewOnly = false, shownSize = () => Infinity, 
 		page.send({ type: 'resize', by: nextSmaller(size, shownSize(), SIZE_STEP) - size })
 	})
 	$('biggerBtn').addEventListener('click', () => page.send({ type: 'resize', by: SIZE_STEP }))
+	$('reloadBtn').addEventListener('click', () => page.send({ type: 'reload' }))
 	$('blankBtn').addEventListener('click', toggleBlank)
 	$('followBtn').addEventListener('click', () => conn.follow())
 	$('bringBtn').addEventListener('click', () => conn.bring())

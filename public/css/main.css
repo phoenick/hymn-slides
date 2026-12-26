@@ -164,7 +164,7 @@ button:disabled {
   left: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
-  max-width: calc(50% - 14rem);
+  max-width: calc(50% - 16rem);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -209,6 +209,11 @@ button:disabled {
   font-size: 0.75rem;
   letter-spacing: 0.05em;
   opacity: 0.6;
+}
+
+/* The files have mistakes; the button's tooltip lists them */
+#reloadBtn.problem:not(:hover) {
+  color: #ffb454;
 }
 
 /* Right-click menu */

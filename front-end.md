@@ -15,6 +15,8 @@ Plain HTML/CSS/JS (no build step, no framework), served by the Fastify server in
 
 Keys: arrows or PageUp/PageDown, `B` for blank.
 
+`Reload` reads the text files again, so edits appear without restarting the server. It turns orange if something is wrong with them; hover to see what.
+
 On the slide page, the arrow at the bottom right hides the controls (it turns orange when offline or when a reconnection choice is waiting), and right-click opens a menu with the session's passage and hymns. Clicking the counter (e.g. `1 / 6`) opens a menu with the slides of the current one.
 
 ## Structure
