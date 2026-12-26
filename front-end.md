@@ -64,5 +64,5 @@ Refreshing a page without the server needs the service worker, which browsers al
 
 ## Project-specific notes
 
-- Text size: the ideal size is a percentage of the square, changed with `A−` / `A+`, shared by all pages and remembered by the server (`DEFAULT_SIZE` in `public/js/deckState.js` is the starting value). Long lines wrap. Only slides whose text is too tall get a smaller font, just small enough to fit. Spacing inside the slide is in `em`, so that it shrinks along; `fit.js` compares the content with the height of `#slide`, so use `margin`, not `padding`, on `#slide`.
+- Text size: the ideal size is a percentage of the square, changed with `A−` / `A+`, shared by all pages and remembered by the server (`DEFAULT_SIZE` in `public/js/deckState.js` is the starting value). The square's width (`--side`) is the window's height in OBS, but the screen's height on the laptop page, so a lower window there shrinks the gaps before the text. Long lines wrap. Only slides whose text is too tall get a smaller font, just small enough to fit. Spacing inside the slide is in `em`, so that it shrinks along; `fit.js` compares the content with the height of `#slide`, so use `margin`, not `padding`, on `#slide`.
 

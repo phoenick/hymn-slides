@@ -13,6 +13,14 @@ const collapseBtn = document.getElementById('collapseBtn');
 const viewOnly = new URLSearchParams(location.search).get('controls') === '0';
 document.body.classList.toggle('view-only', viewOnly);
 
+// The laptop's square is as tall as the screen, not the window, so that the
+// browser's own bars or a lower window don't make the text smaller.
+if (!viewOnly) {
+  const setSide = () => document.documentElement.style.setProperty('--side', `min(100vw, ${screen.height}px)`);
+  setSide();
+  window.addEventListener('resize', setSide); // the window may move to another screen
+}
+
 function appendLines(parent, text) {
   const lines = text.split('\n');
   lines.forEach((line, i) => {
@@ -72,15 +80,15 @@ let connection;
 const page = startPage({
   name: viewOnly ? 'obs' : 'slides',
   viewOnly,
-  // in vmin, like the ideal size
-  shownSize: () => parseFloat(getComputedStyle(slideContentEl).fontSize) / Math.min(innerWidth, innerHeight) * 100,
+  // as a percentage of the square, like the ideal size
+  shownSize: () => parseFloat(getComputedStyle(slideContentEl).fontSize) / appEl.clientWidth * 100,
   onChange: (conn) => {
     connection = conn;
     // Colours the arrow, so trouble is noticed with the controls hidden too
     appEl.classList.toggle('attention', conn.status !== 'online');
     const { session, pos } = conn.view;
     setTitleEl.textContent = setTitleEl.title = currentItem(session, pos)?.title ?? '';
-    appEl.style.setProperty('--slide-size', `${pos.size ?? DEFAULT_SIZE}vmin`);
+    appEl.style.setProperty('--slide-size', pos.size ?? DEFAULT_SIZE);
     render(conn.view);
   },
 });

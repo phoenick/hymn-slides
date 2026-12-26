@@ -27,13 +27,25 @@ body {
   display: none !important;
 }
 
-/* Full-height square, controls included. The vh lines are for older OBS
-   versions, which don't know dvh. */
+/* The slide is a square, controls included. --side is its width, and the text
+   and margins are in proportion to it. The laptop page sets --side from the
+   screen (main.js), so in a lower window only the height shrinks: first the
+   gaps, and the text only when it no longer fits.
+   The vh values are for older OBS versions, which don't know dvh. */
+:root {
+  --window-height: 100vh;
+  --side: min(100vw, var(--window-height));
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --window-height: 100dvh;
+  }
+}
+
 #app {
-  width: min(100vw, 100vh);
-  width: min(100vw, 100dvh);
-  height: min(100vw, 100vh);
-  height: min(100vw, 100dvh);
+  width: var(--side);
+  height: min(var(--side), var(--window-height));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -43,7 +55,7 @@ body {
   flex: 1;
   min-height: 0;
   /* In proportion to the square, so lines wrap the same on every screen */
-  margin: 3vmin 1.5vmin 0;
+  margin: calc(var(--side) * 0.03) calc(var(--side) * 0.015) 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,7 +68,7 @@ body {
 
 .view-only .slide,
 .collapsed .slide {
-  margin-bottom: 3vmin;
+  margin-bottom: calc(var(--side) * 0.03);
 }
 
 .view-only .controls,
@@ -67,9 +79,9 @@ body {
 
 .slide-content {
   width: 100%;
-  /* Set in main.js from the A- / A+ buttons; 1vmin = 1% of the square.
+  /* Set in main.js from the A- / A+ buttons, as a percentage of the square.
      Slides with too much text are made smaller, see js/fit.js. */
-  font-size: var(--slide-size, 8vmin);
+  font-size: calc(var(--side) * var(--slide-size, 8) / 100);
   font-weight: bold;
   text-align: center;
   line-height: 1.4;
