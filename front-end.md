@@ -35,7 +35,7 @@ On the slide page, the arrow at the bottom right hides the controls (it turns or
 
 Text files; a blank line starts a new slide.
 
-- `hymns/` - `<code>-<title>.txt`, with or without spaces around the dash. The code is unique: a number, optionally with letters and a second number (`380`, `10ΥΛ`, `10ΥΛ-35`). The title is never shown on slides, only in the control bar and the lists for picking a hymn
+- `hymns/` - `<code>-<title>.txt`, with or without spaces around the dash, or just a space instead of it. The code is unique: a number, optionally with letters and a second number (`380`, `10ΥΛ`, `10ΥΛ-35`). The title is never shown on slides, only in the control bar and the lists for picking a hymn
 - `passages/` - everything before the first `ΑΝΑΓΝΩΣΜΑ:` is the title slide; each `ΑΝΑΓΝΩΣΜΑ: <reference>` starts a reading
 - `sessions/` - named by date (`YYYY-MM-DD`); not kept in git:
 

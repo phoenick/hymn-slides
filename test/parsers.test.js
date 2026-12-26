@@ -27,7 +27,7 @@ test('hymn titles', () => {
 	assert.equal(hymnTitle('10ΥΛ - Η πρόνοιά Σου.txt'), 'Η πρόνοιά Σου')
 	assert.equal(hymnTitle('10ΥΛ - Τίτλος-με παύλα.txt'), 'Τίτλος-με παύλα')
 	assert.equal(hymnTitle('380-Τίτλος-με παύλα.txt'), 'Τίτλος-με παύλα')
-	assert.equal(hymnTitle('380-10 εντολές.txt'), '10 εντολές')
+	assert.equal(hymnTitle('380-10 εντολές.txt'), 'εντολές')
 	assert.equal(hymnTitle('Χωρίς κωδικό.txt'), 'Χωρίς κωδικό')
 })
 
@@ -35,8 +35,9 @@ test('hymn codes', () => {
 	assert.equal(hymnCode('10ΥΛ-35-Τίτλος.txt'), '10ΥΛ-35')
 	assert.equal(hymnCode('10ΥΛ - 35 - Τίτλος.txt'), '10ΥΛ-35')
 	assert.equal(hymnCode('10ΥΛ - Τίτλος.txt'), '10ΥΛ')
-	assert.equal(hymnCode('380-10 εντολές.txt'), '380')
+	assert.equal(hymnCode('380-10 εντολές.txt'), '380-10')
 	assert.equal(hymnCode('380'), '380')
+	assert.equal(hymnCode('ΥΛ 380'), null)
 	assert.equal(hymnCode('10yλ-35'), '10ΥΛ-35') // Latin y
 	assert.equal(hymnCode('Χωρίς κωδικό.txt'), null)
 })
@@ -65,6 +66,18 @@ test('hymn and session', () => {
 		errors: []
 	})
 	assert.deepEqual(parseSession('ΚΑΤΗΓΟΡΙΑ: A\nh1'), { passage: null, hymns: [{ name: 'h1', category: 'A' }], errors: [] })
+})
+
+test('a space may separate the code from the title', () => {
+	const split = name => [hymnCode(name), hymnTitle(name)]
+	assert.deepEqual(split('354ΥΛ-386 Τίτλος με λέξεις.txt'), ['354ΥΛ-386', 'Τίτλος με λέξεις'])
+	assert.deepEqual(split('354ΥΛ - 386  Τίτλος - άλλο'), ['354ΥΛ-386', 'Τίτλος - άλλο'])
+	assert.deepEqual(split('246Π Τίτλος'), ['246Π', 'Τίτλος'])
+	assert.deepEqual(split('380 Τίτλος-με παύλα'), ['380', 'Τίτλος-με παύλα'])
+	assert.deepEqual(split('10ΥΛ -Τίτλος'), ['10ΥΛ', 'Τίτλος'])
+	assert.deepEqual(split('10ΥΛ-35 - Τίτλος'), ['10ΥΛ-35', 'Τίτλος'])
+	assert.deepEqual(split('380-10 εντολές'), ['380-10', 'εντολές'])
+	assert.deepEqual(split('380 10 εντολές'), ['380', '10 εντολές'])
 })
 
 test('labelled passage', () => {
