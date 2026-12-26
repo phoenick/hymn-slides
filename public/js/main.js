@@ -33,6 +33,7 @@ function render({ session, pos }) {
   const slide = currentSlide(session, pos);
 
   slideEl.classList.toggle('blank', pos.blank);
+  slideEl.classList.toggle('passage', currentItem(session, pos)?.type === 'passage');
   slideContentEl.replaceChildren();
   if (!slide) return;
 
