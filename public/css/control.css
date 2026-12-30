@@ -30,10 +30,9 @@
 .lists {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(8rem, 1fr) 2fr;
-  gap: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   padding: 0 0.75rem;
 }
 
@@ -42,6 +41,19 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+}
+
+/* The passage and hymns: a low box that scrolls, so the slides get the space */
+.items {
+  flex-shrink: 0;
+  max-height: min(9rem, 30vh);
+  border: 1px solid #555;
+  border-radius: 4px;
+}
+
+.slides {
+  flex: 1;
+  min-height: 0;
   gap: 0.5rem;
 }
 
@@ -49,8 +61,40 @@
   flex-shrink: 0;
   padding: 0.6rem 0.75rem;
   text-align: left;
-  white-space: pre-line;
+  white-space: normal; /* line breaks become spaces, so the text fills the width */
   border-color: #555;
+}
+
+.items button {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.9rem;
+  border: none;
+  border-radius: 0;
+}
+
+.items .category {
+  padding: 0.15rem 0.5rem 0;
+}
+
+/* Slide numbers, in a narrow column at the left edge */
+.slides {
+  counter-reset: slide;
+}
+
+.slides button {
+  counter-increment: slide;
+  position: relative;
+  padding-left: 2.25rem;
+}
+
+.slides button::before {
+  content: counter(slide);
+  position: absolute;
+  left: 0;
+  width: 2.25rem;
+  text-align: center;
+  font-weight: bold;
+  color: #8fc1f5;
 }
 
 .lists button.current {
@@ -64,4 +108,15 @@
 
 .is-blank .slides button.current {
   border-style: dashed;
+}
+
+/* Compact buttons */
+.control-page .controls {
+  gap: 0.35rem;
+  padding: 0.5rem;
+}
+
+.control-page .controls button,
+.toolbar button {
+  padding: 0.4rem 0.6rem;
 }

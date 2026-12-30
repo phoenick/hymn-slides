@@ -10,7 +10,9 @@
 <body class="control-page">
   <header class="toolbar">
     <select id="sessionSelect" aria-label="Session"></select>
-    <button id="reloadBtn" type="button">Reload files</button>
+    <button id="reloadBtn" class="icon" type="button" title="Reload files" aria-label="Reload files">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg>
+    </button>
   </header>
   <ul id="warnings" class="warnings" hidden></ul>
   <main class="lists">
@@ -18,13 +20,22 @@
     <div id="slides" class="slides"></div>
   </main>
   <nav class="controls">
-    <button id="prevBtn" type="button">Prev</button>
+    <button id="prevBtn" class="icon" type="button" title="Previous slide" aria-label="Previous slide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
     <span id="counter" class="counter"></span>
-    <button id="nextBtn" type="button">Next</button>
+    <button id="nextBtn" class="icon" type="button" title="Next slide" aria-label="Next slide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
     <button id="smallerBtn" type="button" aria-label="Smaller text">A−</button>
     <button id="biggerBtn" type="button" aria-label="Bigger text">A+</button>
-    <button id="blankBtn" type="button" aria-pressed="false">Blank</button>
-    <button id="lockBtn" type="button" aria-pressed="false">Lock</button>
+    <button id="blankBtn" class="icon" type="button" title="Blank (B)" aria-label="Blank (B)" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></svg>
+    </button>
+    <button id="lockBtn" class="icon" type="button" title="Lock" aria-label="Lock" aria-pressed="false">
+      <svg class="when-unlocked" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></svg>
+      <svg class="when-locked" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    </button>
     <span id="offline" class="offline" hidden>Offline</span>
     <span id="choice" class="choice" hidden>
       <button id="followBtn" type="button">Follow the others</button>

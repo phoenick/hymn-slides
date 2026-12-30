@@ -57,7 +57,7 @@ export function startPage({ name, viewOnly = false, shownSize = () => Infinity, 
 		$('reloadBtn').title = issues.join('\n') || 'Read the hymn, passage and session files again'
 		$('blankBtn').setAttribute('aria-pressed', pos.blank)
 		$('lockBtn').setAttribute('aria-pressed', locked)
-		$('lockBtn').textContent = locked ? 'Locked' : 'Lock'
+		$('lockBtn').title = locked ? 'Unlock this page' : 'Lock this page, to prevent accidental clicks'
 		$('offline').hidden = conn.status !== 'offline'
 		$('choice').hidden = conn.status !== 'choice'
 		$('followBtn').disabled = $('bringBtn').disabled = locked

@@ -46,6 +46,8 @@ All pages follow each other: a change on one appears on all of them.
 | Prevent accidental clicks on this device | **Lock** |
 | Hide the control bar | the small arrow at the bottom right of the slide page |
 
+Most of these buttons are icons; hover over one to see what it does.
+
 ## If the connection drops
 
 An open page keeps working by itself and reconnects on its own. If you changed slides on it in the meantime, it asks whether to **Follow the others** or **Bring the others here**.

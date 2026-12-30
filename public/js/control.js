@@ -55,8 +55,13 @@ function render(conn, thisPage) {
 		makeButton(itemName(i), i === item, locked, () => page.send({ type: 'goto', itemId: i.id, slide: 0 }))))
 
 	slidesEl.replaceChildren(...(item?.slides ?? []).map((slide, index) => {
-		const text = slide.title ? `${slide.title}\n${slide.body}` : slide.body
-		return makeButton(text, index === pos.slide, locked, () => page.send({ type: 'goto', itemId: item.id, slide: index }))
+		const button = makeButton(slide.body, index === pos.slide, locked, () => page.send({ type: 'goto', itemId: item.id, slide: index }))
+		if (slide.title) {
+			const title = document.createElement('strong')
+			title.textContent = slide.title
+			button.prepend(title, ' ')
+		}
+		return button
 	}))
 
 	// Scroll only when the slide changed, not when e.g. the lock did

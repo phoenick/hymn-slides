@@ -147,6 +147,23 @@ button:disabled {
   cursor: default;
 }
 
+/* Buttons with an icon instead of words */
+.icon svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#lockBtn[aria-pressed="false"] .when-locked,
+#lockBtn[aria-pressed="true"] .when-unlocked {
+  display: none;
+}
+
 .counter {
   min-width: 4rem;
   text-align: center;
@@ -191,6 +208,11 @@ button:disabled {
   border-color: transparent;
 }
 
+#app .icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
 /* Out of the flow, so the buttons don't move when the title changes.
    The width keeps it clear of the centred buttons. */
 .set-title {
@@ -198,7 +220,7 @@ button:disabled {
   left: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
-  max-width: calc(50% - 16rem);
+  max-width: calc(50% - 14.5rem);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

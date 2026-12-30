@@ -57,5 +57,5 @@ if (!checked.length) {
 		console.warn(`  sessions/${name}.txt`)
 		for (const warning of warnings) console.warn(`    - ${warning}`)
 	}
-	console.warn('Fix the files, then press "Reload files" on the control page.')
+	console.warn('Fix the files, then press the reload button on the control page.')
 }
