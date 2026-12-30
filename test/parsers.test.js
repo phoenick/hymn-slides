@@ -46,11 +46,17 @@ test('passage: intro slide, references repeated, labels removed', () => {
 	const slides = parsePassage(fixture)
 	assert.deepEqual(slides, [
 		{ title: '', body: '" Από το σκοτάδι στο φως "\n\n( Ησ. 9 : 1 - 6 )' },
-		{ title: 'ΗΣΑΪΑΣ 40 : 1 - 11', body: '1.«Παρηγορείτε,\n2.«Βεβαιώστε' },
-		{ title: 'ΗΣΑΪΑΣ 40 : 1 - 11', body: 'φωνάξτε της' },
+		{ title: 'ΗΣΑΪΑΣ 40 : 1 - 11', body: '1.«Παρηγορείτε,\n2.«Βεβαιώστε\nφωνάξτε της' },
 		{ title: 'ΛΟΥΚΑΣ 2 : 1 - 20', body: '19.Η Μαριάμ' }
 	])
 	assert.deepEqual(parsePassage('\uFEFF' + fixture.replaceAll('\n', '\r\n')), slides)
+})
+
+test('readings are divided every 5 lines, ignoring blank lines', () => {
+	const bodies = text => parsePassage(text).map(s => [s.title, s.body])
+	assert.deepEqual(bodies('ΑΝΑΓΝΩΣΜΑ: r\n1\n2\n3\n\n4\n5\n6\n7\nΑΝΑΓΝΩΣΜΑ: q\n1\n2\n3\n4\n5\n'), [
+		['r', '1\n2\n3\n4\n5'], ['r', '6\n7'], ['q', '1\n2\n3\n4\n5']
+	])
 })
 
 test('hymn and session', () => {

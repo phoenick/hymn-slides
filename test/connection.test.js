@@ -27,7 +27,7 @@ class MemoryStorage extends Map {
 async function setup(t) {
 	const root = await mkdtemp(path.join(os.tmpdir(), 'slides-'))
 	for (const dir of ['hymns', 'passages', 'sessions', 'public']) await mkdir(path.join(root, dir))
-	await writeFile(path.join(root, 'passages', 'p.txt'), 'ΘΕΜΑ: x\n\nΑΝΑΓΝΩΣΜΑ: r\na\n\nb\n\nc\n\nd\n\ne')
+	await writeFile(path.join(root, 'passages', 'p.txt'), ['ΘΕΜΑ: x', ...'abcde'].join('\nΑΝΑΓΝΩΣΜΑ: r\n'))
 	await writeFile(path.join(root, 'hymns', '1-H.txt'), '1\n\n2\n\n3')
 	await writeFile(path.join(root, 'sessions', 's.txt'), 'p\n1-H')
 
